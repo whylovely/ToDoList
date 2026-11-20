@@ -2,6 +2,8 @@
 # https://github.com/github/gitignore/blob/main/community/Golang/Go.AllowList.gitignore
 #
 # Binaries for programs and plugins
+/taskapi
+/api
 *.exe
 *.exe~
 *.dll
@@ -12,6 +14,7 @@
 *.test
 
 # Code coverage profiles and other test artifacts
+coverage.*
 *.out
 coverage.html
 coverage.txt
@@ -30,5 +33,7 @@ go.work.sum
 .env
 
 # Editor/IDE
-# .idea/
-# .vscode/
+.idea/
+.vscode/
+
+.DS_Store
