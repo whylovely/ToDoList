@@ -1,15 +1,134 @@
 package httpserver
 
-import "net/http"
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"mime"
+	"net/http"
+	"strings"
+	"todoapi/internal/task"
+	"todoapi/internal/taskstore"
 
-func NewHandler() http.Handler {
+	"github.com/google/uuid"
+)
+
+const maxRequestBody = 1 << 20
+
+type createTaskRequest struct {
+	Title       string          `json:"title"`
+	Description string          `json:"description"`
+	Status      json.RawMessage `json:"status"`
+}
+
+func NewHandler(memory *taskstore.MemoryStore) http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-type", "application/json")
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte(`{"status":"ok"}`))
+		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+	})
+
+	mux.HandleFunc("GET /tasks/{id}", func(w http.ResponseWriter, r *http.Request) {
+		parseID, err := uuid.Parse(r.PathValue("id"))
+		if err != nil {
+			writeAPIError(w, http.StatusBadRequest, "invalid_id", "id must be a UUID")
+			return
+		}
+
+		item, err := memory.Get(parseID.String())
+		if errors.Is(err, taskstore.ErrNotFound) {
+			writeAPIError(w, http.StatusNotFound, "task_not_found", "task not found")
+			return
+		}
+		if err != nil {
+			writeAPIError(w, http.StatusInternalServerError, "internal_error", "could not get task")
+			return
+		}
+
+		writeJSON(w, http.StatusOK, item)
+	})
+
+	mux.HandleFunc("POST /tasks", func(w http.ResponseWriter, r *http.Request) {
+		mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+		if err != nil || mediaType != "application/json" {
+			writeAPIError(w, http.StatusBadRequest, "invalid_content_type", "Content-Type must be application/json")
+			return
+		}
+
+		r.Body = http.MaxBytesReader(w, r.Body, maxRequestBody)
+		body, err := io.ReadAll(r.Body)
+		if err != nil {
+			var maxErr *http.MaxBytesError
+			if errors.As(err, &maxErr) {
+				writeAPIError(w, http.StatusBadRequest, "request_too_large", "request body exceeds 1 MiB")
+			} else {
+				writeAPIError(w, http.StatusBadRequest, "invalid_json", "could not read request body")
+			}
+			return
+		}
+
+		body = bytes.TrimSpace(body)
+		if len(body) == 0 || body[0] != '{' || !json.Valid(body) {
+			writeAPIError(w, http.StatusBadRequest, "invalid_json", "body must be one JSON object")
+			return
+		}
+
+		var request createTaskRequest
+		decoder := json.NewDecoder(bytes.NewReader(body))
+		decoder.DisallowUnknownFields()
+		if err := decoder.Decode(&request); err != nil {
+			writeAPIError(w, http.StatusBadRequest, "invalid_json", "request body has invalid fields or values")
+			return
+		}
+
+		title := strings.TrimSpace(request.Title)
+		if title == "" {
+			writeAPIError(w, http.StatusBadRequest, "validation_error", "title must be not be empty")
+			return
+		}
+
+		status := task.StatusTodo
+		if len(request.Status) > 0 {
+			if bytes.Equal(bytes.TrimSpace(request.Status), []byte("null")) {
+				writeAPIError(w, http.StatusBadRequest, "validation_error", "status must be a valid task status")
+				return
+			}
+			if err := json.Unmarshal(request.Status, &status); err != nil || !status.Valid() {
+				writeAPIError(w, http.StatusBadRequest, "validation_error", "status must be todo, in_progress or done")
+				return
+			}
+		}
+
+		created, err := memory.Create(task.Task{
+			Title:       title,
+			Description: request.Description,
+			Status:      status,
+		})
+		if err != nil {
+			writeAPIError(w, http.StatusInternalServerError, "internal_error", "could not create task")
+			return
+		}
+
+		w.Header().Set("Location", fmt.Sprintf("/tasks/%s", created.ID))
+		writeJSON(w, http.StatusCreated, created)
 	})
 
 	return mux
+}
+
+func writeJSON(w http.ResponseWriter, status int, value any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(value)
+}
+
+func writeAPIError(w http.ResponseWriter, status int, code, message string) {
+	writeJSON(w, status, map[string]any{
+		"error": map[string]string{
+			"code":    code,
+			"message": message,
+		},
+	})
 }

@@ -6,6 +6,7 @@ import (
 	"os"
 	"todoapi/internal/config"
 	"todoapi/internal/httpserver"
+	"todoapi/internal/taskstore"
 )
 
 func main() {
@@ -15,10 +16,12 @@ func main() {
 		os.Exit(1)
 	}
 
-	handler := httpserver.NewHandler()
+	memory := taskstore.NewMemoryStore()
+
+	handler := httpserver.NewHandler(memory)
 	server := httpserver.New(":"+cfg.Port, handler)
 
-	fmt.Printf("TaskAPI lisntening on %s\n", server.Addr)
+	fmt.Printf("TaskAPI listening on %s\n", server.Addr)
 	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
