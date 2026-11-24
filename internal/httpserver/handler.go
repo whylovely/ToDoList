@@ -8,6 +8,9 @@ import (
 	"io"
 	"mime"
 	"net/http"
+	"net/url"
+	"sort"
+	"strconv"
 	"strings"
 	"todoapi/internal/task"
 	"todoapi/internal/taskstore"
@@ -28,6 +31,72 @@ func NewHandler(memory *taskstore.MemoryStore) http.Handler {
 
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+	})
+
+	mux.HandleFunc("GET /tasks", func(w http.ResponseWriter, r *http.Request) {
+		query := r.URL.Query()
+
+		var statusFilter task.Status
+		hasStatus := false
+
+		if values, exists := query["status"]; exists {
+			if len(values) != 1 {
+				writeAPIError(w, http.StatusBadRequest, "invalid_query", "status must appear once")
+				return
+			}
+
+			statusFilter = task.Status(values[0])
+			if !statusFilter.Valid() {
+				writeAPIError(w, http.StatusBadRequest, "invalid_query", "unknown status")
+				return
+			}
+			hasStatus = true
+		}
+
+		limit, err := parseQueryInt(query, "limit", 20, 1, 100)
+		if err != nil {
+			writeAPIError(w, http.StatusBadRequest, "invalid_query", "limit must be between 1 and 100")
+			return
+		}
+
+		offset, err := parseQueryInt(query, "offset", 0, 0, 0)
+		if err != nil {
+			writeAPIError(w, http.StatusBadRequest, "invalid_query", "offset must be a non-negative integer")
+			return
+		}
+
+		items := memory.List()
+		filtered := make([]task.Task, 0, len(items))
+		for _, item := range items {
+			if !hasStatus || item.Status == statusFilter {
+				filtered = append(filtered, item)
+			}
+		}
+
+		sort.Slice(filtered, func(i, j int) bool {
+			if filtered[i].CreatedAt.Equal(filtered[j].CreatedAt) {
+				return filtered[i].ID < filtered[j].ID
+			}
+			return filtered[i].CreatedAt.After(filtered[j].CreatedAt)
+		})
+
+		start := offset
+		if start > len(filtered) {
+			start = len(filtered)
+		}
+
+		end := len(filtered)
+		if len(filtered)-start > limit {
+			end = start + limit
+		}
+		page := filtered[start:end]
+
+		writeJSON(w, http.StatusOK, map[string]any{
+			"items":  page,
+			"limit":  limit,
+			"offset": offset,
+			"count":  len(page),
+		})
 	})
 
 	mux.HandleFunc("GET /tasks/{id}", func(w http.ResponseWriter, r *http.Request) {
@@ -131,4 +200,21 @@ func writeAPIError(w http.ResponseWriter, status int, code, message string) {
 			"message": message,
 		},
 	})
+}
+
+func parseQueryInt(query url.Values, name string, defaultValue, minValue, maxValue int) (int, error) {
+	values, exists := query[name]
+	if !exists {
+		return defaultValue, nil
+	}
+	if len(values) != 1 || values[0] == "" {
+		return 0, fmt.Errorf("%s must appear once and have a value", name)
+	}
+
+	value, err := strconv.Atoi(values[0])
+	if err != nil || value < minValue || (maxValue > 0 && value > maxValue) {
+		return 0, fmt.Errorf("invalid %s", name)
+	}
+
+	return value, nil
 }
