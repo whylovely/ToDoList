@@ -26,6 +26,27 @@ type createTaskRequest struct {
 	Status      json.RawMessage `json:"status"`
 }
 
+type patchTaskRequest struct {
+	Title       json.RawMessage `json:"title"`
+	Description json.RawMessage `json:"description"`
+	Status      json.RawMessage `json:"status"`
+}
+
+func writeJSON(w http.ResponseWriter, status int, value any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(value)
+}
+
+func writeAPIError(w http.ResponseWriter, status int, code, message string) {
+	writeJSON(w, status, map[string]any{
+		"error": map[string]string{
+			"code":    code,
+			"message": message,
+		},
+	})
+}
+
 func NewHandler(memory *taskstore.MemoryStore) http.Handler {
 	mux := http.NewServeMux()
 
@@ -119,6 +140,79 @@ func NewHandler(memory *taskstore.MemoryStore) http.Handler {
 		writeJSON(w, http.StatusOK, item)
 	})
 
+	mux.HandleFunc("PATCH /tasks/{id}", func(w http.ResponseWriter, r *http.Request) {
+		parseID, err := uuid.Parse(r.PathValue("id"))
+		if err != nil {
+			writeAPIError(w, http.StatusBadRequest, "invalid_id", "id must be a UUID")
+			return
+		}
+
+		item, err := memory.Get(parseID.String())
+		if errors.Is(err, taskstore.ErrNotFound) {
+			writeAPIError(w, http.StatusNotFound, "task_not_found", "task not found")
+			return
+		}
+		if err != nil {
+			writeAPIError(w, http.StatusInternalServerError, "internal_error", "could not get task")
+			return
+		}
+
+		mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+		if err != nil || mediaType != "application/json" {
+			writeAPIError(w, http.StatusBadRequest, "invalid_content_type", "Content-Type must be application/json")
+			return
+		}
+
+		r.Body = http.MaxBytesReader(w, r.Body, maxRequestBody)
+		body, err := io.ReadAll(r.Body)
+		if err != nil {
+			var maxErr *http.MaxBytesError
+			if errors.As(err, &maxErr) {
+				writeAPIError(w, http.StatusBadRequest, "request_too_large", "request body exceeds 1 MiB")
+			} else {
+				writeAPIError(w, http.StatusBadRequest, "invalid_json", "could not read request body")
+			}
+			return
+		}
+
+		body = bytes.TrimSpace(body)
+		if len(body) == 0 || body[0] != '{' || !json.Valid(body) {
+			writeAPIError(w, http.StatusBadRequest, "invalid_json", "body must be one JSON object")
+			return
+		}
+
+		var patch patchTaskRequest
+		decoder := json.NewDecoder(bytes.NewReader(body))
+		decoder.DisallowUnknownFields()
+		if err := decoder.Decode(&patch); err != nil {
+			writeAPIError(w, http.StatusBadRequest, "invalid_json", "request body has invalid fields or values")
+			return
+		}
+
+		updated, err := applyTaskPatch(item, patch)
+		if err != nil {
+			writeAPIError(w, http.StatusBadRequest, "validation_error", err.Error())
+			return
+		}
+
+		if err := memory.Update(updated); err != nil {
+			if errors.Is(err, taskstore.ErrNotFound) {
+				writeAPIError(w, http.StatusNotFound, "task_not_found", "task not found")
+			} else {
+				writeAPIError(w, http.StatusInternalServerError, "internal_error", "could not update task")
+			}
+			return
+		}
+
+		updated, err = memory.Get(parseID.String())
+		if err != nil {
+			writeAPIError(w, http.StatusInternalServerError, "internal_error", "could not read updated task")
+			return
+		}
+
+		writeJSON(w, http.StatusOK, updated)
+	})
+
 	mux.HandleFunc("POST /tasks", func(w http.ResponseWriter, r *http.Request) {
 		mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
 		if err != nil || mediaType != "application/json" {
@@ -187,19 +281,53 @@ func NewHandler(memory *taskstore.MemoryStore) http.Handler {
 	return mux
 }
 
-func writeJSON(w http.ResponseWriter, status int, value any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(value)
-}
+func applyTaskPatch(current task.Task, patch patchTaskRequest) (task.Task, error) {
+	if len(patch.Title) == 0 && len(patch.Description) == 0 && len(patch.Status) == 0 {
+		return current, errors.New("patch body must not be empty")
+	}
 
-func writeAPIError(w http.ResponseWriter, status int, code, message string) {
-	writeJSON(w, status, map[string]any{
-		"error": map[string]string{
-			"code":    code,
-			"message": message,
-		},
-	})
+	if len(patch.Title) > 0 {
+		if bytes.Equal(bytes.TrimSpace(patch.Title), []byte("null")) {
+			return current, errors.New("title must be a string")
+		}
+
+		var title string
+		if err := json.Unmarshal(patch.Title, &title); err != nil {
+			return current, err
+		}
+
+		title = strings.TrimSpace(title)
+		if title == "" {
+			return current, errors.New("title must not be empty")
+		}
+
+		current.Title = title
+	}
+
+	if len(patch.Description) > 0 {
+		if bytes.Equal(bytes.TrimSpace(patch.Description), []byte("null")) {
+			return current, errors.New("description must be a string")
+		}
+
+		if err := json.Unmarshal(patch.Description, &current.Description); err != nil {
+			return current, err
+		}
+	}
+
+	if len(patch.Status) > 0 {
+		if bytes.Equal(bytes.TrimSpace(patch.Status), []byte("null")) {
+			return current, errors.New("status must be a string")
+		}
+
+		if err := json.Unmarshal(patch.Status, &current.Status); err != nil {
+			return current, err
+		}
+		if !current.Status.Valid() {
+			return current, errors.New("unknown status")
+		}
+	}
+
+	return current, nil
 }
 
 func parseQueryInt(query url.Values, name string, defaultValue, minValue, maxValue int) (int, error) {
