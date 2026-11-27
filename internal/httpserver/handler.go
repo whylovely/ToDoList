@@ -248,7 +248,7 @@ func NewHandler(memory *taskstore.MemoryStore) http.Handler {
 
 		title := strings.TrimSpace(request.Title)
 		if title == "" {
-			writeAPIError(w, http.StatusBadRequest, "validation_error", "title must be not be empty")
+			writeAPIError(w, http.StatusBadRequest, "validation_error", "title must not be empty")
 			return
 		}
 
@@ -276,6 +276,31 @@ func NewHandler(memory *taskstore.MemoryStore) http.Handler {
 
 		w.Header().Set("Location", fmt.Sprintf("/tasks/%s", created.ID))
 		writeJSON(w, http.StatusCreated, created)
+	})
+
+	mux.HandleFunc("DELETE /tasks/{id}", func(w http.ResponseWriter, r *http.Request) {
+		id, err := uuid.Parse(r.PathValue("id"))
+		if err != nil {
+			writeAPIError(w, http.StatusBadRequest, "invalid_id", "id must be a UUID")
+			return
+		}
+
+		err = memory.Delete(id.String())
+		if errors.Is(err, taskstore.ErrNotFound) {
+			writeAPIError(w, http.StatusNotFound, "task_not_found", "task not found")
+			return
+		}
+
+		if err != nil {
+			writeAPIError(w, http.StatusInternalServerError, "internal_error", "could not delete task")
+			return
+		}
+
+		w.WriteHeader(http.StatusNoContent)
+	})
+
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		writeAPIError(w, http.StatusNotFound, "route_not_found", "route not found")
 	})
 
 	return mux

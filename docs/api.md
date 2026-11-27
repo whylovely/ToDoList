@@ -112,10 +112,12 @@
 | Код HTTP | Применение | Примеры `code` |
 |---|---|---|
 | `400 Bad Request` | Некорректный JSON, заголовок, поля, ID или параметры | `invalid_json`, `invalid_content_type`, `request_too_large`, `validation_error`, `invalid_query`, `invalid_id` |
-| `404 Not Found` | Задача с указанным ID отсутствует | `task_not_found` |
+| `404 Not Found` | Задача с указанным ID или маршрут отсутствует | `task_not_found`, `route_not_found` |
 | `500 Internal Server Error` | Непредвиденная ошибка сервера | `internal_error` |
 
 Внутренние подробности ошибки сервера клиенту не раскрываются.
+
+Неизвестный маршрут возвращает `404 Not Found` в общем JSON-формате с кодом `route_not_found`.
 
 ## Примеры запросов
 
