@@ -8,7 +8,7 @@
 <style>
 :root{--bg:#f7f8f4;--fg:#20241e;--mut:#61685d;--ac:#397a32;--card:#fff;--bd:#dce1d7;--soft:#edf3e9;--warn:#fff6df}
 @media(prefers-color-scheme:dark){:root{--bg:#171a16;--fg:#e7eae3;--mut:#a4ab9f;--ac:#9bd47e;--card:#20251f;--bd:#343c32;--soft:#263124;--warn:#38311d}}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 Georgia,"Times New Roman",serif}main{max-width:1000px;margin:auto;padding:38px 22px 80px}h1,h2,h3,th,.tag,.nav{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}h1{font-size:clamp(2rem,5vw,3rem);line-height:1.12;margin:.2em 0}h2{font-size:1.55rem;margin:2.4em 0 .7em;padding-left:.65em;border-left:4px solid var(--ac)}h3{font-size:1.05rem;margin:0 0 .4em}p{margin:.55em 0 1em}.lead{font-size:1.12rem;color:var(--mut);max-width:790px}.eyebrow{color:var(--ac);font:700 .78rem system-ui;text-transform:uppercase;letter-spacing:.09em}.nav{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 32px}.nav a{color:var(--fg);text-decoration:none;background:var(--card);border:1px solid var(--bd);border-radius:99px;padding:6px 12px;font-size:.85rem}.nav a:hover{border-color:var(--ac)}.callout{background:var(--soft);border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:8px;padding:14px 17px;margin:20px 0}.callout.warn{background:var(--warn);border-left-color:#c89a25}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card,.week,.milestone{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px 18px}.card strong{display:block;font:700 1.2rem system-ui}.muted{color:var(--mut)}.tag{display:inline-block;border-radius:99px;background:var(--soft);color:var(--ac);font-size:.76rem;font-weight:700;padding:3px 9px;margin-bottom:8px}.week{margin:14px 0;padding:20px}.weekhead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:12px}.weekhead h3{font-size:1.2rem}.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-top:14px}.day{border-top:2px solid var(--bd);padding:10px 4px 0}.day b{font:700 .84rem system-ui;color:var(--ac)}.dayplan{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:15px 18px;margin:14px 0}.dayplan h3{color:var(--ac)}.dayplan p:last-child{margin-bottom:0}ul,ol{padding-left:1.25em}li{margin:.3em 0}.deliver{border-top:1px solid var(--bd);padding-top:12px;margin-top:14px}.deliver strong{font-family:system-ui}.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.94rem}th,td{border:1px solid var(--bd);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--card)}code{font: .9em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);padding:.08em .32em;border-radius:4px}.checklist{list-style:none;padding:0}.checklist li{padding-left:1.7em;position:relative}.checklist li::before{content:"□";position:absolute;left:0;color:var(--ac);font-size:1.15em}.milestone{border-left:4px solid var(--ac)}footer{margin-top:48px;border-top:1px solid var(--bd);padding-top:18px;color:var(--mut);font-size:.9rem}@media print{body{background:#fff;color:#111;font-size:11pt}main{max-width:none;padding:0}.nav{display:none}.week,.card,.milestone,.dayplan{break-inside:avoid;border-color:#bbb}h2{break-after:avoid}a{color:inherit}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 Georgia,"Times New Roman",serif}main{max-width:1000px;margin:auto;padding:38px 22px 80px}h1,h2,h3,th,.tag,.nav{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}h1{font-size:clamp(2rem,5vw,3rem);line-height:1.12;margin:.2em 0}h2{font-size:1.55rem;margin:2.4em 0 .7em;padding-left:.65em;border-left:4px solid var(--ac)}h3{font-size:1.05rem;margin:0 0 .4em}p{margin:.55em 0 1em}.lead{font-size:1.12rem;color:var(--mut);max-width:790px}.eyebrow{color:var(--ac);font:700 .78rem system-ui;text-transform:uppercase;letter-spacing:.09em}.nav{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 32px}.nav a{color:var(--fg);text-decoration:none;background:var(--card);border:1px solid var(--bd);border-radius:99px;padding:6px 12px;font-size:.85rem}.nav a:hover{border-color:var(--ac)}.callout{background:var(--soft);border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:8px;padding:14px 17px;margin:20px 0}.callout.warn{background:var(--warn);border-left-color:#c89a25}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card,.week,.milestone{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px 18px}.card strong{display:block;font:700 1.2rem system-ui}.muted{color:var(--mut)}.tag{display:inline-block;border-radius:99px;background:var(--soft);color:var(--ac);font-size:.76rem;font-weight:700;padding:3px 9px;margin-bottom:8px}.week{margin:14px 0;padding:20px}.weekhead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:12px}.weekhead h3{font-size:1.2rem}.week>summary{list-style:none;cursor:pointer;outline-offset:4px}.week>summary::-webkit-details-marker{display:none}.week>summary::after{content:"＋";font:700 1.2rem/1 system-ui;color:var(--ac);margin-left:auto;padding-left:12px}.week[open]>summary::after{content:"−"}.week:not([open])>.weekhead{margin-bottom:0}.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-top:14px}.day{border-top:2px solid var(--bd);padding:10px 4px 0}.day b{font:700 .84rem system-ui;color:var(--ac)}.dayplan{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:15px 18px;margin:14px 0}.dayplan h3{color:var(--ac)}.dayplan p:last-child{margin-bottom:0}ul,ol{padding-left:1.25em}li{margin:.3em 0}.deliver{border-top:1px solid var(--bd);padding-top:12px;margin-top:14px}.deliver strong{font-family:system-ui}.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.94rem}th,td{border:1px solid var(--bd);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--card)}code{font: .9em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);padding:.08em .32em;border-radius:4px}.checklist{list-style:none;padding:0}.checklist li{padding-left:1.7em;position:relative}.checklist li::before{content:"□";position:absolute;left:0;color:var(--ac);font-size:1.15em}.milestone{border-left:4px solid var(--ac)}footer{margin-top:48px;border-top:1px solid var(--bd);padding-top:18px;color:var(--mut);font-size:.9rem}@media print{body{background:#fff;color:#111;font-size:11pt}main{max-width:none;padding:0}.nav{display:none}.week,.card,.milestone,.dayplan{break-inside:avoid;border-color:#bbb}h2{break-after:avoid}a{color:inherit}}
 </style>
 </head>
 <body>
@@ -44,8 +44,8 @@
 <h2>Календарный план</h2>
 <p>Внутри каждой недели задачи идут по дням. Если какой-либо пункт не прошёл критерий готовности, сначала завершите его и только затем переходите к следующей неделе. Это сохраняет план реалистичным при разном темпе.</p>
 
-<article class="week">
-<div class="weekhead"><div><span class="tag">Неделя 1 · контракт</span><h3>Уточнить требования и подготовить проект</h3></div><span class="muted">Результат: неизменный контракт и собираемый каркас</span></div>
+<details class="week" open>
+<summary class="weekhead"><div><span class="tag">Неделя 1 · контракт</span><h3>Уточнить требования и подготовить проект</h3></div><span class="muted">Результат: неизменный контракт и собираемый каркас</span></summary>
 <p>Оценка — около 2–4 часов на день. API уже описано в <code>docs/api.md</code>; задача недели — принять оставшиеся конкретные решения, заложить простую структуру приложения и убедиться, что пустой сервис можно запустить локально. Полноценную реализацию маршрутов пока не начинаем.</p>
 
 <div class="dayplan">
@@ -130,10 +130,10 @@
 </div>
 
 <div class="deliver"><strong>Итог недели:</strong> завершена спецификация API; создан небольшой каркас Go-приложения с конфигурацией, моделью задачи, HTTP-сервером и endpoint проверки готовности; локальный запуск описан в README. CRUD, PostgreSQL и Docker на этой неделе не входят в работу.</div>
-</article>
+</details>
 
-<article class="week">
-<div class="weekhead"><div><span class="tag">Неделя 2 · HTTP API</span><h3>Реализовать маршруты с хранением в памяти</h3></div><span class="muted">Результат: полный CRUD без базы данных</span></div>
+<details class="week" open>
+<summary class="weekhead"><div><span class="tag">Неделя 2 · HTTP API</span><h3>Реализовать маршруты с хранением в памяти</h3></div><span class="muted">Результат: полный CRUD без базы данных</span></summary>
 <p>Оценка — около 2–4 часов в день. На этой неделе API работает только с данными в памяти: после перезапуска задачи исчезают, и это ожидаемо. Сначала реализуется хранилище, затем по одному маршруту за раз; PostgreSQL и автоматические handler-тесты остаются на следующих неделях.</p>
 
 <div class="dayplan">
@@ -224,14 +224,15 @@
 </div>
 
 <div class="deliver"><strong>Итог недели:</strong> полный CRUD задач работает через HTTP на in-memory хранилище; данные теряются после перезапуска; JSON, валидация, фильтр, пагинация и ошибки согласованы с <code>docs/api.md</code>. На следующей неделе добавляются автоматические handler-тесты и надёжное завершение сервера.</div>
-</article>
+</details>
 
-<article class="week">
-<div class="weekhead"><div><span class="tag">Неделя 3 · надёжность и тесты HTTP</span><h3>Зафиксировать поведение и обработать завершение</h3></div><span class="muted">Результат: проверенные обработчики и предсказуемый сервер</span></div>
+<details class="week" open>
+<summary class="weekhead"><div><span class="tag">Неделя 3 · надёжность и тесты HTTP</span><h3>Зафиксировать поведение и обработать завершение</h3></div><span class="muted">Результат: проверенные обработчики и предсказуемый сервер</span></summary>
 <p>Оценка — около 2–4 часов в день. На этой неделе уже реализованные маршруты закрепляются автоматическими проверками, затем добавляются request ID и корректное завершение процесса. Порядок работы: сначала формулировать один проверяемый сценарий, запускать его, затем менять код и снова проверять.</p>
 
 <div class="dayplan">
 <h3>День 1 — покрыть успешные HTTP-сценарии</h3>
+<p class="tag">Статус: завершён</p>
 <p><strong>Цель дня:</strong> зафиксировать ожидаемые ответы каждого маршрута на корректные запросы.</p>
 <ol>
 <li>Создать <code>internal/httpserver/handler_test.go</code> в том же пакете <code>httpserver</code>.</li>
@@ -249,6 +250,7 @@
 
 <div class="dayplan">
 <h3>День 2 — покрыть ошибки и границы API</h3>
+<p class="tag">Статус: завершён</p>
 <p><strong>Цель дня:</strong> не допустить незаметного изменения кодов ошибок и JSON-формата.</p>
 <ol>
 <li>Добавить табличные проверки некорректного JSON, неправильного или отсутствующего Content-Type, тела больше 1 MiB, неизвестных полей и пустого после обрезки title.</li>
@@ -264,6 +266,7 @@
 
 <div class="dayplan">
 <h3>День 3 — добавить журналирование и request ID</h3>
+<p class="tag">Статус: завершён</p>
 <p><strong>Цель дня:</strong> позволить связать HTTP-ответ с записью о том же запросе в логе.</p>
 <ol>
 <li>Использовать стандартный пакет <code>log/slog</code>; не добавлять стороннюю библиотеку ради простого access log.</li>
@@ -280,6 +283,7 @@
 
 <div class="dayplan">
 <h3>День 4 — обеспечить корректную остановку сервера</h3>
+<p class="tag">Статус: завершён</p>
 <p><strong>Цель дня:</strong> при остановке прекратить принимать новые запросы и дать активным завершиться.</p>
 <ol>
 <li>Проверить уже заданные в <code>internal/httpserver/server.go</code> таймауты чтения заголовков, чтения запроса, записи ответа и простоя; не добавлять их второй раз.</li>
@@ -296,6 +300,7 @@
 
 <div class="dayplan">
 <h3>День 5 — проверить параллельный доступ и обновить документацию</h3>
+<p class="tag">Статус: завершён</p>
 <p><strong>Цель дня:</strong> убедиться, что конкурентные запросы не повреждают in-memory хранилище, а README отражает актуальное поведение.</p>
 <ol>
 <li>Добавить проверки параллельного Create/Get/List/Update/Delete на общем хранилище с несколькими горутинами.</li>
@@ -310,22 +315,99 @@
 </div>
 
 <div class="deliver"><strong>Итог недели:</strong> успешные и ошибочные HTTP-сценарии закреплены тестами; запросы имеют request ID и структурированные логи; сервер корректно останавливается; конкурентный доступ проверен detector гонок; документация соответствует работающей in-memory версии.</div>
-</article>
+</details>
 
-<article class="week">
-<div class="weekhead"><div><span class="tag">Неделя 4 · PostgreSQL</span><h3>Добавить схему, миграции и постоянное хранилище</h3></div><span class="muted">Результат: данные переживают перезапуск</span></div>
-<div class="days">
-<div class="day"><b>День 1</b><ul><li>Определить таблицу <code>tasks</code>: UUID, текстовые поля, ограничение статуса и временные метки.</li><li>Выбрать минимально нужный индекс для списка по статусу и сортировки.</li></ul></div>
-<div class="day"><b>День 2</b><ul><li>Добавить миграции вверх и вниз.</li><li>Проверить создание схемы с нуля и её откат на отдельной локальной базе.</li></ul></div>
-<div class="day"><b>День 3</b><ul><li>Подключить драйвер PostgreSQL через <code>database/sql</code>.</li><li>Добавить конфигурацию подключения из переменных окружения и проверку соединения при запуске.</li></ul></div>
-<div class="day"><b>День 4</b><ul><li>Создать интерфейс хранилища и PostgreSQL-репозиторий.</li><li>Реализовать SQL-операции параметризованными запросами.</li></ul></div>
-<div class="day"><b>День 5</b><ul><li>Подключить репозиторий к HTTP API вместо памяти.</li><li>Преобразовать отсутствие строки в 404; не раскрывать клиенту детали SQL-ошибок.</li></ul></div>
+<details class="week" open>
+<summary class="weekhead"><div><span class="tag">Неделя 4 · PostgreSQL</span><h3>Добавить схему, миграции и постоянное хранилище</h3></div><span class="muted">Результат: данные переживают перезапуск</span></summary>
+<p>Оценка — около 2–4 часов в день. PostgreSQL запускаем в Docker Compose с первого дня работы с базой; устанавливать сервер PostgreSQL непосредственно на компьютер не нужно. На четвёртой неделе контейнер отвечает только за базу, а Go API запускается обычной командой на компьютере и подключается к опубликованному порту. На шестой неделе тот же Compose будет расширен контейнером приложения.</p>
+
+<div class="dayplan">
+<h3>День 1 — спроектировать схему задач</h3>
+<p><strong>Цель дня:</strong> определить структуру таблицы и границу ответственности между ограничениями базы и валидацией API.</p>
+<ol>
+<li>Сверить поля модели в <code>internal/task/task.go</code> и контракт в <code>docs/api.md</code>: идентификатор, название, описание, статус и две временные метки.</li>
+<li>Описать таблицу <code>tasks</code>: UUID как первичный ключ; <code>title</code> и <code>description</code> как обязательный текст; статус с ограничением только на <code>todo</code>, <code>in_progress</code> и <code>done</code>; временные метки с часовым поясом.</li>
+<li>Решить, где задаются значения по умолчанию для описания и временных меток. Для создания база может назначать текущее время; при обновлении репозиторий должен явно менять <code>updated_at</code>.</li>
+<li>Определить ограничения на уровне БД: обязательное название не может быть пустой строкой; идентификатор уникальный; статус всегда допустимый. Обрезку пробелов и Unicode-пробелов оставить API, чтобы правило совпадало с <code>strings.TrimSpace</code>.</li>
+<li>Сопоставить запрос списка с индексом: первичный ключ покрывает получение по ID; отдельно решить, нужен ли составной индекс для фильтра по статусу и сортировки по времени с разрешением равенства по ID.</li>
+<li>Зафиксировать типы, ограничения и индексы в коротком разделе <code>docs/api.md</code> или в отдельной заметке по схеме, чтобы перед миграцией не осталось неоднозначностей.</li>
+</ol>
+<p><strong>Ожидаемые файлы:</strong> описание схемы в документации; уточнённый контракт хранения при необходимости.</p>
+<p><strong>Результат дня:</strong> согласованная схема таблицы <code>tasks</code> и понятные ограничения целостности.</p>
+<p><strong>Критерий готовности:</strong> каждое поле Go-модели однозначно сопоставлено колонке; база запрещает пустые обязательные значения и неизвестные статусы, а API отвечает за нормализацию названия.</p>
 </div>
-<div class="deliver"><strong>Готово, если:</strong> миграции создают схему с нуля; CRUD проходит через PostgreSQL; созданная задача остаётся после перезапуска сервиса.</div>
-</article>
 
-<article class="week">
-<div class="weekhead"><div><span class="tag">Неделя 5 · слои и интеграционное качество</span><h3>Отделить правила приложения и проверить базу</h3></div><span class="muted">Результат: код проще менять и проверять</span></div>
+<div class="dayplan">
+<h3>День 2 — добавить миграции вверх и вниз</h3>
+<p><strong>Цель дня:</strong> поднять изолированную базу в контейнере и воспроизводимо создавать/откатывать её схему миграциями.</p>
+<ol>
+<li>Выбрать один инструмент миграций, записать команду установки/запуска и способ задания DSN; не запускать миграцию против базы с ценными данными.</li>
+<li>Создать начальный <code>compose.yaml</code> только для PostgreSQL: отдельные имя базы и пользователь, пароль из локального <code>.env</code>, пример без секрета в <code>.env.example</code>, именованный том и healthcheck.</li>
+<li>Опубликовать порт базы на компьютере (например, <code>5432:5432</code>), чтобы запущенный на хосте Go-процесс и миграционный инструмент могли подключаться к <code>localhost</code>.</li>
+<li>Добавить миграцию вверх, создающую таблицу, ограничения и только выбранные на первом дне индексы.</li>
+<li>Добавить парную миграцию вниз, удаляющую созданные объекты в безопасном порядке.</li>
+<li>Запустить контейнер базы, дождаться healthy-состояния и применить все миграции с нуля; проверить фактическую структуру через клиент PostgreSQL.</li>
+<li>Откатить миграцию вниз, убедиться, что таблица и индекс исчезли, затем применить её снова.</li>
+<li>Не помещать пароль или полный DSN с секретом в репозиторий, миграционные файлы или вывод команд, который будет сохранён в документации; не удалять именованный том при обычной остановке контейнера.</li>
+</ol>
+<p><strong>Ожидаемые файлы:</strong> начальный <code>compose.yaml</code> с сервисом базы, безопасный <code>.env.example</code>, каталог с парными миграциями и команды запуска.</p>
+<p><strong>Результат дня:</strong> база в контейнере запускается одной командой; схему можно создать с нуля, откатить и применить снова.</p>
+<p><strong>Критерий готовности:</strong> Compose показывает базу healthy; миграция и откат на отдельной базе успешны; данные сохраняются в томе после обычной остановки/повторного старта.</p>
+</div>
+
+<div class="dayplan">
+<h3>День 3 — подключить PostgreSQL и настройки окружения</h3>
+<p><strong>Цель дня:</strong> приложение может безопасно открыть соединение с базой и обнаружить недоступность при старте.</p>
+<ol>
+<li>Подключить выбранный драйвер через стандартный интерфейс <code>database/sql</code>; записать его точную версию в <code>go.mod</code> и <code>go.sum</code>.</li>
+<li>Расширить конфигурацию одной переменной <code>DATABASE_URL</code> с адресом <code>localhost</code>, опубликованным портом контейнера, именем базы и реквизитами подключения. Для Compose-сервиса приложения на шестой неделе адрес будет заменён на имя сервиса базы.</li>
+<li>Проверять обязательные параметры при запуске и возвращать понятную ошибку без печати пароля или полного DSN.</li>
+<li>Открывать пул через <code>sql.Open</code>, проверять соединение ограниченным по времени <code>PingContext</code> и закрывать пул при завершении приложения.</li>
+<li>Запустить небольшую проверку подключения к базе в контейнере; отдельно проверить ожидаемую ошибку при остановленном контейнере или неверных реквизитах.</li>
+<li>Пока не переносить бизнес-правила и не переписывать HTTP-маршруты: задача дня — только конфигурация, открытие и проверка соединения.</li>
+</ol>
+<p><strong>Ожидаемые файлы:</strong> обновлённые <code>go.mod</code>/<code>go.sum</code>, <code>internal/config</code>, код открытия PostgreSQL и пример безопасных настроек без секрета.</p>
+<p><strong>Результат дня:</strong> Go-приложение на компьютере получает проверенное соединение с PostgreSQL-контейнером из окружения.</p>
+<p><strong>Критерий готовности:</strong> соединение успешно проверяется при правильных настройках; при ошибке сервис сообщает причину без раскрытия пароля и не стартует как будто база доступна.</p>
+</div>
+
+<div class="dayplan">
+<h3>День 4 — реализовать PostgreSQL-хранилище</h3>
+<p><strong>Цель дня:</strong> выполнить операции хранилища над таблицей задач, сохранив правила текущего API.</p>
+<ol>
+<li>Определить минимальный интерфейс репозитория для создания, получения по ID, списка, обновления и удаления; использовать контекст запроса. Для списка передавать фильтр статуса, limit и offset в репозиторий.</li>
+<li>Подогнать in-memory хранилище под интерфейс, чтобы существующие HTTP-тесты могли продолжить работать с ним как с тестовой реализацией.</li>
+<li>Реализовать PostgreSQL-репозиторий в <code>internal/taskstore</code>: использовать placeholders и аргументы драйвера, никогда не собирать пользовательские значения конкатенацией SQL.</li>
+<li>При создании возвращать задачу с назначенными ID и временными метками; при чтении преобразовывать <code>sql.ErrNoRows</code> в узнаваемую ошибку <code>ErrNotFound</code>.</li>
+<li>Сохранить сортировку списка по времени создания от новых к старым и по ID по возрастанию при равном времени; учитывать фильтр и пагинацию контракта.</li>
+<li>Для обновления и удаления различать отсутствие строки и внутреннюю ошибку; не возвращать детали SQL или драйвера в HTTP-ответ.</li>
+</ol>
+<p><strong>Ожидаемые файлы:</strong> интерфейс хранилища, PostgreSQL-реализация, адаптация in-memory реализации и минимальные тесты преобразования ошибок/запросов, если они не требуют интеграционной БД.</p>
+<p><strong>Результат дня:</strong> оба хранилища реализуют одну операционную модель и могут подставляться в HTTP-слой.</p>
+<p><strong>Критерий готовности:</strong> SQL параметризован; отсутствие строки однозначно превращается в <code>ErrNotFound</code>; порядок списка сохраняет API-контракт.</p>
+</div>
+
+<div class="dayplan">
+<h3>День 5 — подключить PostgreSQL к API и проверить сохранение</h3>
+<p><strong>Цель дня:</strong> переключить приложение с памяти на PostgreSQL и подтвердить, что данные переживают перезапуск.</p>
+<ol>
+<li>Создавать PostgreSQL-подключение при запуске к контейнеру, применять подготовленные миграции отдельной командой и передавать реализацию репозитория в построение HTTP-обработчика.</li>
+<li>Сохранить in-memory реализацию для быстрых изолированных тестов; не менять публичные маршруты и JSON-контракт при смене источника данных.</li>
+<li>Проверить вручную создание, получение по ID, список с фильтром и пагинацией, PATCH и DELETE через HTTP.</li>
+<li>Убедиться, что неизвестный UUID задачи даёт 404 с кодом <code>task_not_found</code>; искусственно вызванная ошибка SQL не раскрывает клиенту внутреннее сообщение.</li>
+<li>Создать задачу, остановить и запустить сервис снова, получить её по прежнему ID и проверить сохранность полей и временных меток.</li>
+<li>Обновить README: требования к Docker, запуск/остановка контейнера базы, безопасный пример переменных окружения, применение миграций, запуск и остановка API на хосте; указать, что контейнер приложения добавится на шестой неделе.</li>
+</ol>
+<p><strong>Ожидаемые файлы:</strong> точка входа и сборка зависимостей приложения, README с инструкциями локального запуска; при необходимости — обновлённый <code>docs/api.md</code>.</p>
+<p><strong>Результат дня:</strong> HTTP API выполняет CRUD через PostgreSQL, а тесты обработчиков по-прежнему используют изолированное хранилище в памяти.</p>
+<p><strong>Критерий готовности:</strong> миграции создают схему с нуля; CRUD проходит через PostgreSQL; созданная задача остаётся после перезапуска; клиент не получает секреты или детали SQL-ошибок.</p>
+</div>
+
+<div class="deliver"><strong>Итог недели:</strong> PostgreSQL работает в контейнере с постоянным томом; создана мигрируемая схема, API на хосте проверяет соединение и использует параметризованный репозиторий, а данные переживают перезапуск и контейнера, и API. Отдельные интеграционные тесты и контейнеризация самого приложения остаются на последующих неделях.</div>
+</details>
+
+<details class="week" open>
+<summary class="weekhead"><div><span class="tag">Неделя 5 · слои и интеграционное качество</span><h3>Отделить правила приложения и проверить базу</h3></div><span class="muted">Результат: код проще менять и проверять</span></summary>
 <div class="days">
 <div class="day"><b>День 1</b><ul><li>Уточнить границы: HTTP-обработчик, сервис задач, интерфейс репозитория.</li><li>Перенести правила валидации и изменения статусов в сервисный слой.</li></ul></div>
 <div class="day"><b>День 2</b><ul><li>Добавить unit-тесты сервиса на создание, частичное обновление и ошибки.</li><li>Подменять репозиторий тестовой реализацией, не поднимая базу.</li></ul></div>
@@ -334,19 +416,19 @@
 <div class="day"><b>День 5</b><ul><li>Проверить ошибки соединения и таймауты запросов к БД.</li><li>Сделать итоговую проверку всех слоёв и обновить схему проекта в документации.</li></ul></div>
 </div>
 <div class="deliver"><strong>Готово, если:</strong> сервисные правила тестируются отдельно; интеграционные тесты используют отдельную базу; основные сценарии и ошибки воспроизводимо проверяются.</div>
-</article>
+</details>
 
-<article class="week">
-<div class="weekhead"><div><span class="tag">Неделя 6 · Docker и выпуск</span><h3>Подготовить запуск на чистой машине</h3></div><span class="muted">Результат: проект можно передать другому разработчику</span></div>
+<details class="week" open>
+<summary class="weekhead"><div><span class="tag">Неделя 6 · Docker и выпуск</span><h3>Подготовить запуск на чистой машине</h3></div><span class="muted">Результат: проект можно передать другому разработчику</span></summary>
 <div class="days">
 <div class="day"><b>День 1</b><ul><li>Создать многоэтапный Dockerfile: сборка бинарного файла и компактный runtime-образ.</li><li>Убедиться, что в финальный образ не попадают исходники и секреты.</li></ul></div>
-<div class="day"><b>День 2</b><ul><li>Создать Compose-конфигурацию для приложения и PostgreSQL.</li><li>Добавить постоянный том базы, healthcheck и ожидание готовности БД.</li></ul></div>
-<div class="day"><b>День 3</b><ul><li>Вынести настройки в окружение и подготовить <code>.env.example</code> без реальных паролей.</li><li>Добавить корректное имя сервиса БД в строку подключения.</li></ul></div>
+<div class="day"><b>День 2</b><ul><li>Расширить Compose-конфигурацию с четвёртой недели сервисом TaskAPI.</li><li>Сохранить том и healthcheck базы; добавить ожидание готовности БД перед запуском API.</li></ul></div>
+<div class="day"><b>День 3</b><ul><li>Вынести настройки приложения и базы в окружение и подготовить <code>.env.example</code> без реальных паролей.</li><li>Настроить для API в Compose адрес базы по имени сервиса, например <code>db:5432</code>; при запуске API с хоста использовать опубликованный порт и <code>localhost</code>.</li></ul></div>
 <div class="day"><b>День 4</b><ul><li>Дополнить README: требования, запуск/остановка, конфигурация, миграции, тесты и примеры curl.</li><li>Описать структуру данных и границы между HTTP, сервисом и репозиторием.</li></ul></div>
 <div class="day"><b>День 5</b><ul><li>Проверить чистый сценарий: сборка образов, запуск, создание и изменение задачи.</li><li>Перезапустить контейнеры и проверить сохранность данных; проверить остановку и повторный запуск.</li></ul></div>
 </div>
 <div class="deliver"><strong>Готово, если:</strong> человек, не участвовавший в разработке, может следовать README, поднять сервис одной командой, выполнить CRUD-запрос и увидеть сохранённую после перезапуска задачу.</div>
-</article>
+</details>
 </section>
 
 <section id="quality">

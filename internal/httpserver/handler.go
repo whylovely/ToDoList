@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"mime"
 	"net/http"
 	"net/url"
@@ -48,6 +49,13 @@ func writeAPIError(w http.ResponseWriter, status int, code, message string) {
 }
 
 func NewHandler(memory *taskstore.MemoryStore) http.Handler {
+	return NewHandlerWithLogger(memory, slog.Default())
+}
+
+func NewHandlerWithLogger(memory *taskstore.MemoryStore, logger *slog.Logger) http.Handler {
+	if logger == nil {
+		logger = slog.Default()
+	}
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
@@ -303,7 +311,7 @@ func NewHandler(memory *taskstore.MemoryStore) http.Handler {
 		writeAPIError(w, http.StatusNotFound, "route_not_found", "route not found")
 	})
 
-	return mux
+	return requestLoggingMiddleware(logger, mux)
 }
 
 func applyTaskPatch(current task.Task, patch patchTaskRequest) (task.Task, error) {
