@@ -10,7 +10,6 @@ import (
 	"mime"
 	"net/http"
 	"net/url"
-	"sort"
 	"strconv"
 	"strings"
 	"todoapi/internal/task"
@@ -48,11 +47,11 @@ func writeAPIError(w http.ResponseWriter, status int, code, message string) {
 	})
 }
 
-func NewHandler(memory *taskstore.MemoryStore) http.Handler {
+func NewHandler(memory taskstore.TaskStore) http.Handler {
 	return NewHandlerWithLogger(memory, slog.Default())
 }
 
-func NewHandlerWithLogger(memory *taskstore.MemoryStore, logger *slog.Logger) http.Handler {
+func NewHandlerWithLogger(memory taskstore.TaskStore, logger *slog.Logger) http.Handler {
 	if logger == nil {
 		logger = slog.Default()
 	}
@@ -66,7 +65,6 @@ func NewHandlerWithLogger(memory *taskstore.MemoryStore, logger *slog.Logger) ht
 		query := r.URL.Query()
 
 		var statusFilter task.Status
-		hasStatus := false
 
 		if values, exists := query["status"]; exists {
 			if len(values) != 1 {
@@ -79,7 +77,6 @@ func NewHandlerWithLogger(memory *taskstore.MemoryStore, logger *slog.Logger) ht
 				writeAPIError(w, http.StatusBadRequest, "invalid_query", "unknown status")
 				return
 			}
-			hasStatus = true
 		}
 
 		limit, err := parseQueryInt(query, "limit", 20, 1, 100)
@@ -94,37 +91,17 @@ func NewHandlerWithLogger(memory *taskstore.MemoryStore, logger *slog.Logger) ht
 			return
 		}
 
-		items := memory.List()
-		filtered := make([]task.Task, 0, len(items))
-		for _, item := range items {
-			if !hasStatus || item.Status == statusFilter {
-				filtered = append(filtered, item)
-			}
+		items, err := memory.List(r.Context(), statusFilter, limit, offset)
+		if err != nil {
+			writeAPIError(w, http.StatusInternalServerError, "internal_error", "could not list tasks")
+			return
 		}
-
-		sort.Slice(filtered, func(i, j int) bool {
-			if filtered[i].CreatedAt.Equal(filtered[j].CreatedAt) {
-				return filtered[i].ID < filtered[j].ID
-			}
-			return filtered[i].CreatedAt.After(filtered[j].CreatedAt)
-		})
-
-		start := offset
-		if start > len(filtered) {
-			start = len(filtered)
-		}
-
-		end := len(filtered)
-		if len(filtered)-start > limit {
-			end = start + limit
-		}
-		page := filtered[start:end]
 
 		writeJSON(w, http.StatusOK, map[string]any{
-			"items":  page,
+			"items":  items,
 			"limit":  limit,
 			"offset": offset,
-			"count":  len(page),
+			"count":  len(items),
 		})
 	})
 
@@ -135,7 +112,7 @@ func NewHandlerWithLogger(memory *taskstore.MemoryStore, logger *slog.Logger) ht
 			return
 		}
 
-		item, err := memory.Get(parseID.String())
+		item, err := memory.Get(r.Context(), parseID.String())
 		if errors.Is(err, taskstore.ErrNotFound) {
 			writeAPIError(w, http.StatusNotFound, "task_not_found", "task not found")
 			return
@@ -155,7 +132,7 @@ func NewHandlerWithLogger(memory *taskstore.MemoryStore, logger *slog.Logger) ht
 			return
 		}
 
-		item, err := memory.Get(parseID.String())
+		item, err := memory.Get(r.Context(), parseID.String())
 		if errors.Is(err, taskstore.ErrNotFound) {
 			writeAPIError(w, http.StatusNotFound, "task_not_found", "task not found")
 			return
@@ -203,7 +180,7 @@ func NewHandlerWithLogger(memory *taskstore.MemoryStore, logger *slog.Logger) ht
 			return
 		}
 
-		if err := memory.Update(updated); err != nil {
+		if err := memory.Update(r.Context(), updated); err != nil {
 			if errors.Is(err, taskstore.ErrNotFound) {
 				writeAPIError(w, http.StatusNotFound, "task_not_found", "task not found")
 			} else {
@@ -212,7 +189,7 @@ func NewHandlerWithLogger(memory *taskstore.MemoryStore, logger *slog.Logger) ht
 			return
 		}
 
-		updated, err = memory.Get(parseID.String())
+		updated, err = memory.Get(r.Context(), parseID.String())
 		if err != nil {
 			writeAPIError(w, http.StatusInternalServerError, "internal_error", "could not read updated task")
 			return
@@ -272,7 +249,7 @@ func NewHandlerWithLogger(memory *taskstore.MemoryStore, logger *slog.Logger) ht
 			}
 		}
 
-		created, err := memory.Create(task.Task{
+		created, err := memory.Create(r.Context(), task.Task{
 			Title:       title,
 			Description: request.Description,
 			Status:      status,
@@ -293,7 +270,7 @@ func NewHandlerWithLogger(memory *taskstore.MemoryStore, logger *slog.Logger) ht
 			return
 		}
 
-		err = memory.Delete(id.String())
+		err = memory.Delete(r.Context(), id.String())
 		if errors.Is(err, taskstore.ErrNotFound) {
 			writeAPIError(w, http.StatusNotFound, "task_not_found", "task not found")
 			return

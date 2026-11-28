@@ -7,7 +7,8 @@ import (
 )
 
 type Config struct {
-	Port string
+	Port        string
+	DatabaseURL string
 }
 
 func Load() (Config, error) {
@@ -21,5 +22,10 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("PORT must be a number between 1 and 65535")
 	}
 
-	return Config{Port: port}, nil
+	baseURL := os.Getenv("DATABASE_URL")
+	if baseURL == "" {
+		return Config{}, fmt.Errorf("DATABASE_URL is required")
+	}
+
+	return Config{Port: port, DatabaseURL: baseURL}, nil
 }

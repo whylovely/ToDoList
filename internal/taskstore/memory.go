@@ -1,7 +1,9 @@
 package taskstore
 
 import (
+	"context"
 	"errors"
+	"sort"
 	"sync"
 	"time"
 	"todoapi/internal/task"
@@ -22,7 +24,7 @@ func NewMemoryStore() *MemoryStore {
 
 var ErrNotFound = errors.New("task not found")
 
-func (s *MemoryStore) Get(id string) (task.Task, error) {
+func (s *MemoryStore) Get(ctx context.Context, id string) (task.Task, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
@@ -35,7 +37,7 @@ func (s *MemoryStore) Get(id string) (task.Task, error) {
 	return item, nil
 }
 
-func (s *MemoryStore) Create(item task.Task) (task.Task, error) {
+func (s *MemoryStore) Create(ctx context.Context, item task.Task) (task.Task, error) {
 	id, err := uuid.NewRandom()
 	if err != nil {
 		return task.Task{}, err
@@ -53,19 +55,36 @@ func (s *MemoryStore) Create(item task.Task) (task.Task, error) {
 	return item, nil
 }
 
-func (s *MemoryStore) List() []task.Task {
+func (s *MemoryStore) List(ctx context.Context, status task.Status, limit, offset int) ([]task.Task, error) {
 	s.mu.RLock()
-	defer s.mu.RUnlock()
-
 	items := make([]task.Task, 0, len(s.tasks))
 	for _, item := range s.tasks {
-		items = append(items, item)
+		if status == "" || item.Status == status {
+			items = append(items, item)
+		}
+	}
+	s.mu.RUnlock()
+
+	sort.Slice(items, func(i, j int) bool {
+		if items[i].CreatedAt.Equal(items[j].CreatedAt) {
+			return items[i].ID < items[j].ID
+		}
+		return items[i].CreatedAt.After(items[j].CreatedAt)
+	})
+
+	if offset >= len(items) {
+		return []task.Task{}, nil
 	}
 
-	return items
+	items = items[offset:]
+	if limit < len(items) {
+		items = items[:limit]
+	}
+
+	return items, nil
 }
 
-func (s *MemoryStore) Update(item task.Task) error {
+func (s *MemoryStore) Update(ctx context.Context, item task.Task) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -81,7 +100,7 @@ func (s *MemoryStore) Update(item task.Task) error {
 	return nil
 }
 
-func (s *MemoryStore) Delete(id string) error {
+func (s *MemoryStore) Delete(ctx context.Context, id string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 

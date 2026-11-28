@@ -1,6 +1,7 @@
 package httpserver
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -59,7 +60,7 @@ func TestCreateTask(t *testing.T) {
 
 func TestGetTask(t *testing.T) {
 	store := taskstore.NewMemoryStore()
-	want, err := store.Create(task.Task{
+	want, err := store.Create(context.Background(), task.Task{
 		Title:       "Проверить GET",
 		Description: "Тестовая задача",
 		Status:      task.StatusTodo,
@@ -97,7 +98,7 @@ func TestListTasks(t *testing.T) {
 		{Title: "Завершённая задача", Status: task.StatusDone},
 		{Title: "Вторая задача", Status: task.StatusTodo},
 	} {
-		got, err := store.Create(item)
+		got, err := store.Create(context.Background(), item)
 		if err != nil {
 			t.Fatalf("create task: %v", err)
 		}
@@ -151,7 +152,7 @@ func TestListTasks(t *testing.T) {
 
 func TestPatchTask(t *testing.T) {
 	store := taskstore.NewMemoryStore()
-	want, err := store.Create(task.Task{
+	want, err := store.Create(context.Background(), task.Task{
 		Title:       "Исходное название",
 		Description: "Исходное описание",
 		Status:      task.StatusTodo,
@@ -194,7 +195,7 @@ func TestPatchTask(t *testing.T) {
 
 func TestDeleteTask(t *testing.T) {
 	store := taskstore.NewMemoryStore()
-	created, err := store.Create(task.Task{
+	created, err := store.Create(context.Background(), task.Task{
 		Title:  "Удалить задачу",
 		Status: task.StatusTodo,
 	})
@@ -281,7 +282,7 @@ func TestPatchTaskErrors(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			store := taskstore.NewMemoryStore()
-			created, err := store.Create(task.Task{Title: "Original", Description: "Keep", Status: task.StatusTodo})
+			created, err := store.Create(context.Background(), task.Task{Title: "Original", Description: "Keep", Status: task.StatusTodo})
 			if err != nil {
 				t.Fatalf("create task: %v", err)
 			}
@@ -294,7 +295,7 @@ func TestPatchTaskErrors(t *testing.T) {
 			handler.ServeHTTP(recorder, req)
 			assertAPIError(t, recorder, http.StatusBadRequest, tt.wantCode)
 
-			unchanged, err := store.Get(created.ID)
+			unchanged, err := store.Get(context.Background(), created.ID)
 			if err != nil {
 				t.Fatalf("get task after rejected patch: %v", err)
 			}

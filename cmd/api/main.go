@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -14,6 +15,8 @@ import (
 	"todoapi/internal/config"
 	"todoapi/internal/httpserver"
 	"todoapi/internal/taskstore"
+
+	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
 const shutdownTimeout = 10 * time.Second
@@ -29,6 +32,19 @@ func run() error {
 	cfg, err := config.Load()
 	if err != nil {
 		return err
+	}
+
+	db, err := sql.Open("pgx", cfg.DatabaseURL)
+	if err != nil {
+		return fmt.Errorf("open database connection")
+	}
+	defer db.Close()
+
+	pingCtx, cancelPing := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancelPing()
+
+	if err := db.PingContext(pingCtx); err != nil {
+		return fmt.Errorf("database connection failed")
 	}
 
 	logger := slog.New(slog.NewJSONHandler(os.Stderr, nil))
