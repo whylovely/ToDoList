@@ -48,8 +48,10 @@ func run() error {
 	}
 
 	logger := slog.New(slog.NewJSONHandler(os.Stderr, nil))
-	memory := taskstore.NewMemoryStore()
-	handler := httpserver.NewHandlerWithLogger(memory, logger)
+
+	store := taskstore.NewPostgresStore(db)
+	handler := httpserver.NewHandlerWithLogger(store, logger)
+
 	server := httpserver.New(":"+cfg.Port, handler)
 	listener, err := net.Listen("tcp", server.Addr)
 	if err != nil {
