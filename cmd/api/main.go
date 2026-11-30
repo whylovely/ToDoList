@@ -14,6 +14,7 @@ import (
 	"time"
 	"todoapi/internal/config"
 	"todoapi/internal/httpserver"
+	"todoapi/internal/taskservice"
 	"todoapi/internal/taskstore"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
@@ -50,7 +51,8 @@ func run() error {
 	logger := slog.New(slog.NewJSONHandler(os.Stderr, nil))
 
 	store := taskstore.NewPostgresStore(db)
-	handler := httpserver.NewHandlerWithLogger(store, logger)
+	service := taskservice.New(store)
+	handler := httpserver.NewHandlerWithLogger(service, logger)
 
 	server := httpserver.New(":"+cfg.Port, handler)
 	listener, err := net.Listen("tcp", server.Addr)

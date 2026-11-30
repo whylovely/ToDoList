@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"todoapi/internal/taskservice"
 	"todoapi/internal/taskstore"
 
 	"github.com/google/uuid"
@@ -16,7 +17,7 @@ import (
 func TestRequestLoggingMiddleware(t *testing.T) {
 	var logs bytes.Buffer
 	logger := slog.New(slog.NewJSONHandler(&logs, nil))
-	handler := NewHandlerWithLogger(taskstore.NewMemoryStore(), logger)
+	handler := NewHandlerWithLogger(taskservice.New(taskstore.NewMemoryStore()), logger)
 	paths := []struct {
 		path       string
 		wantStatus int
@@ -71,7 +72,7 @@ func TestRequestLoggingMiddleware(t *testing.T) {
 func TestRequestLogDoesNotContainRequestBody(t *testing.T) {
 	var logs bytes.Buffer
 	logger := slog.New(slog.NewJSONHandler(&logs, nil))
-	handler := NewHandlerWithLogger(taskstore.NewMemoryStore(), logger)
+	handler := NewHandlerWithLogger(taskservice.New(taskstore.NewMemoryStore()), logger)
 	req := httptest.NewRequest(http.MethodPost, "/tasks", strings.NewReader(`{"title":"private task title"}`))
 	req.Header.Set("Content-Type", "application/json")
 	recorder := httptest.NewRecorder()

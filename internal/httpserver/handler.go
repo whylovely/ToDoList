@@ -11,9 +11,8 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
-	"strings"
 	"todoapi/internal/task"
-	"todoapi/internal/taskstore"
+	"todoapi/internal/taskservice"
 
 	"github.com/google/uuid"
 )
@@ -47,11 +46,11 @@ func writeAPIError(w http.ResponseWriter, status int, code, message string) {
 	})
 }
 
-func NewHandler(memory taskstore.TaskStore) http.Handler {
+func NewHandler(memory *taskservice.Service) http.Handler {
 	return NewHandlerWithLogger(memory, slog.Default())
 }
 
-func NewHandlerWithLogger(memory taskstore.TaskStore, logger *slog.Logger) http.Handler {
+func NewHandlerWithLogger(memory *taskservice.Service, logger *slog.Logger) http.Handler {
 	if logger == nil {
 		logger = slog.Default()
 	}
@@ -113,7 +112,7 @@ func NewHandlerWithLogger(memory taskstore.TaskStore, logger *slog.Logger) http.
 		}
 
 		item, err := memory.Get(r.Context(), parseID.String())
-		if errors.Is(err, taskstore.ErrNotFound) {
+		if errors.Is(err, taskservice.ErrNotFound) {
 			writeAPIError(w, http.StatusNotFound, "task_not_found", "task not found")
 			return
 		}
@@ -129,16 +128,6 @@ func NewHandlerWithLogger(memory taskstore.TaskStore, logger *slog.Logger) http.
 		parseID, err := uuid.Parse(r.PathValue("id"))
 		if err != nil {
 			writeAPIError(w, http.StatusBadRequest, "invalid_id", "id must be a UUID")
-			return
-		}
-
-		item, err := memory.Get(r.Context(), parseID.String())
-		if errors.Is(err, taskstore.ErrNotFound) {
-			writeAPIError(w, http.StatusNotFound, "task_not_found", "task not found")
-			return
-		}
-		if err != nil {
-			writeAPIError(w, http.StatusInternalServerError, "internal_error", "could not get task")
 			return
 		}
 
@@ -174,24 +163,23 @@ func NewHandlerWithLogger(memory taskstore.TaskStore, logger *slog.Logger) http.
 			return
 		}
 
-		updated, err := applyTaskPatch(item, patch)
+		servicePatch, err := decodePatchRequest(patch)
 		if err != nil {
 			writeAPIError(w, http.StatusBadRequest, "validation_error", err.Error())
 			return
 		}
 
-		if err := memory.Update(r.Context(), updated); err != nil {
-			if errors.Is(err, taskstore.ErrNotFound) {
+		updated, err := memory.Patch(r.Context(), parseID.String(), servicePatch)
+		if err != nil {
+			var validationErr taskservice.ValidationError
+			switch {
+			case errors.As(err, &validationErr):
+				writeAPIError(w, http.StatusBadRequest, "validation_error", validationErr.Error())
+			case errors.Is(err, taskservice.ErrNotFound):
 				writeAPIError(w, http.StatusNotFound, "task_not_found", "task not found")
-			} else {
+			default:
 				writeAPIError(w, http.StatusInternalServerError, "internal_error", "could not update task")
 			}
-			return
-		}
-
-		updated, err = memory.Get(r.Context(), parseID.String())
-		if err != nil {
-			writeAPIError(w, http.StatusInternalServerError, "internal_error", "could not read updated task")
 			return
 		}
 
@@ -231,30 +219,33 @@ func NewHandlerWithLogger(memory taskstore.TaskStore, logger *slog.Logger) http.
 			return
 		}
 
-		title := strings.TrimSpace(request.Title)
-		if title == "" {
-			writeAPIError(w, http.StatusBadRequest, "validation_error", "title must not be empty")
-			return
-		}
-
-		status := task.StatusTodo
+		var status *task.Status
 		if len(request.Status) > 0 {
-			if bytes.Equal(bytes.TrimSpace(request.Status), []byte("null")) {
+			rawStatus := bytes.TrimSpace(request.Status)
+			if bytes.Equal(rawStatus, []byte("null")) {
 				writeAPIError(w, http.StatusBadRequest, "validation_error", "status must be a valid task status")
 				return
 			}
-			if err := json.Unmarshal(request.Status, &status); err != nil || !status.Valid() {
+
+			var parsedStatus task.Status
+			if err := json.Unmarshal(rawStatus, &parsedStatus); err != nil {
 				writeAPIError(w, http.StatusBadRequest, "validation_error", "status must be todo, in_progress or done")
 				return
 			}
+			status = &parsedStatus
 		}
 
-		created, err := memory.Create(r.Context(), task.Task{
-			Title:       title,
+		created, err := memory.Create(r.Context(), taskservice.CreateInput{
+			Title:       request.Title,
 			Description: request.Description,
 			Status:      status,
 		})
 		if err != nil {
+			var validationErr taskservice.ValidationError
+			if errors.As(err, &validationErr) {
+				writeAPIError(w, http.StatusBadRequest, "validation_error", validationErr.Error())
+				return
+			}
 			writeAPIError(w, http.StatusInternalServerError, "internal_error", "could not create task")
 			return
 		}
@@ -271,7 +262,7 @@ func NewHandlerWithLogger(memory taskstore.TaskStore, logger *slog.Logger) http.
 		}
 
 		err = memory.Delete(r.Context(), id.String())
-		if errors.Is(err, taskstore.ErrNotFound) {
+		if errors.Is(err, taskservice.ErrNotFound) {
 			writeAPIError(w, http.StatusNotFound, "task_not_found", "task not found")
 			return
 		}
@@ -291,53 +282,43 @@ func NewHandlerWithLogger(memory taskstore.TaskStore, logger *slog.Logger) http.
 	return requestLoggingMiddleware(logger, mux)
 }
 
-func applyTaskPatch(current task.Task, patch patchTaskRequest) (task.Task, error) {
-	if len(patch.Title) == 0 && len(patch.Description) == 0 && len(patch.Status) == 0 {
-		return current, errors.New("patch body must not be empty")
+func decodePatchRequest(request patchTaskRequest) (taskservice.Patch, error) {
+	var patch taskservice.Patch
+
+	if len(request.Title) > 0 {
+		if bytes.Equal(bytes.TrimSpace(request.Title), []byte("null")) {
+			return patch, errors.New("title must be a string")
+		}
+		var value string
+		if err := json.Unmarshal(request.Title, &value); err != nil {
+			return patch, errors.New("title must be a string")
+		}
+		patch.Title = &value
 	}
 
-	if len(patch.Title) > 0 {
-		if bytes.Equal(bytes.TrimSpace(patch.Title), []byte("null")) {
-			return current, errors.New("title must be a string")
+	if len(request.Description) > 0 {
+		if bytes.Equal(bytes.TrimSpace(request.Description), []byte("null")) {
+			return patch, errors.New("description must be a string")
 		}
-
-		var title string
-		if err := json.Unmarshal(patch.Title, &title); err != nil {
-			return current, err
+		var value string
+		if err := json.Unmarshal(request.Description, &value); err != nil {
+			return patch, errors.New("description must be a string")
 		}
-
-		title = strings.TrimSpace(title)
-		if title == "" {
-			return current, errors.New("title must not be empty")
-		}
-
-		current.Title = title
+		patch.Description = &value
 	}
 
-	if len(patch.Description) > 0 {
-		if bytes.Equal(bytes.TrimSpace(patch.Description), []byte("null")) {
-			return current, errors.New("description must be a string")
+	if len(request.Status) > 0 {
+		if bytes.Equal(bytes.TrimSpace(request.Status), []byte("null")) {
+			return patch, errors.New("status must be a string")
 		}
-
-		if err := json.Unmarshal(patch.Description, &current.Description); err != nil {
-			return current, err
+		var value task.Status
+		if err := json.Unmarshal(request.Status, &value); err != nil {
+			return patch, errors.New("status must be a string")
 		}
+		patch.Status = &value
 	}
 
-	if len(patch.Status) > 0 {
-		if bytes.Equal(bytes.TrimSpace(patch.Status), []byte("null")) {
-			return current, errors.New("status must be a string")
-		}
-
-		if err := json.Unmarshal(patch.Status, &current.Status); err != nil {
-			return current, err
-		}
-		if !current.Status.Valid() {
-			return current, errors.New("unknown status")
-		}
-	}
-
-	return current, nil
+	return patch, nil
 }
 
 func parseQueryInt(query url.Values, name string, defaultValue, minValue, maxValue int) (int, error) {

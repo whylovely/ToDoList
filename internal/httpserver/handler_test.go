@@ -3,6 +3,7 @@ package httpserver
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"sort"
@@ -10,11 +11,12 @@ import (
 	"testing"
 	"time"
 	"todoapi/internal/task"
+	"todoapi/internal/taskservice"
 	"todoapi/internal/taskstore"
 )
 
 func TestCreateTask(t *testing.T) {
-	handler := NewHandler(taskstore.NewMemoryStore())
+	handler := NewHandler(taskservice.New(taskstore.NewMemoryStore()))
 
 	req := httptest.NewRequest(
 		http.MethodPost,
@@ -69,7 +71,7 @@ func TestGetTask(t *testing.T) {
 		t.Fatalf("create task: %v", err)
 	}
 
-	handler := NewHandler(store)
+	handler := NewHandler(taskservice.New(store))
 	req := httptest.NewRequest(http.MethodGet, "/tasks/"+want.ID, nil)
 	recorder := httptest.NewRecorder()
 	handler.ServeHTTP(recorder, req)
@@ -87,6 +89,30 @@ func TestGetTask(t *testing.T) {
 	}
 	if got.ID != want.ID || got.Title != want.Title || got.Description != want.Description || got.Status != want.Status {
 		t.Errorf("task: got %+v, want %+v", got, want)
+	}
+}
+
+type failingGetStore struct {
+	taskstore.TaskStore
+	err error
+}
+
+func (s failingGetStore) Get(context.Context, string) (task.Task, error) {
+	return task.Task{}, s.err
+}
+
+func TestDatabaseErrorDetailsAreNotExposed(t *testing.T) {
+	internalErr := errors.New("postgres query failed: password=sample-secret SQLSTATE 08006")
+	store := failingGetStore{TaskStore: taskstore.NewMemoryStore(), err: internalErr}
+	handler := NewHandler(taskservice.New(store))
+	recorder := httptest.NewRecorder()
+	request := httptest.NewRequest(http.MethodGet, "/tasks/00000000-0000-0000-0000-000000000001", nil)
+
+	handler.ServeHTTP(recorder, request)
+
+	assertAPIError(t, recorder, http.StatusInternalServerError, "internal_error")
+	if strings.Contains(recorder.Body.String(), internalErr.Error()) || strings.Contains(recorder.Body.String(), "sample-secret") {
+		t.Errorf("response exposed internal database error: %s", recorder.Body.String())
 	}
 }
 
@@ -118,7 +144,7 @@ func TestListTasks(t *testing.T) {
 		return wantTodo[i].CreatedAt.After(wantTodo[j].CreatedAt)
 	})
 
-	handler := NewHandler(store)
+	handler := NewHandler(taskservice.New(store))
 	req := httptest.NewRequest(http.MethodGet, "/tasks?status=todo&limit=1&offset=1", nil)
 	recorder := httptest.NewRecorder()
 	handler.ServeHTTP(recorder, req)
@@ -161,7 +187,7 @@ func TestPatchTask(t *testing.T) {
 		t.Fatalf("create task: %v", err)
 	}
 
-	handler := NewHandler(store)
+	handler := NewHandler(taskservice.New(store))
 	time.Sleep(time.Millisecond)
 	req := httptest.NewRequest(http.MethodPatch, "/tasks/"+want.ID, strings.NewReader(`{"status":"done"}`))
 	req.Header.Set("Content-Type", "application/json")
@@ -203,7 +229,7 @@ func TestDeleteTask(t *testing.T) {
 		t.Fatalf("create task: %v", err)
 	}
 
-	handler := NewHandler(store)
+	handler := NewHandler(taskservice.New(store))
 	deleteReq := httptest.NewRequest(http.MethodDelete, "/tasks/"+created.ID, nil)
 	deleteRecorder := httptest.NewRecorder()
 	handler.ServeHTTP(deleteRecorder, deleteReq)
@@ -244,7 +270,7 @@ func TestPostTaskErrors(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			handler := NewHandler(taskstore.NewMemoryStore())
+			handler := NewHandler(taskservice.New(taskstore.NewMemoryStore()))
 			req := httptest.NewRequest(http.MethodPost, "/tasks", strings.NewReader(tt.body))
 			if tt.contentType != "" {
 				req.Header.Set("Content-Type", tt.contentType)
@@ -286,7 +312,7 @@ func TestPatchTaskErrors(t *testing.T) {
 			if err != nil {
 				t.Fatalf("create task: %v", err)
 			}
-			handler := NewHandler(store)
+			handler := NewHandler(taskservice.New(store))
 			req := httptest.NewRequest(http.MethodPatch, "/tasks/"+created.ID, strings.NewReader(tt.body))
 			if tt.contentType != "" {
 				req.Header.Set("Content-Type", tt.contentType)
@@ -319,7 +345,7 @@ func TestListTasksInvalidQueries(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			handler := NewHandler(taskstore.NewMemoryStore())
+			handler := NewHandler(taskservice.New(taskstore.NewMemoryStore()))
 			recorder := httptest.NewRecorder()
 			handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, tt.path, nil))
 			assertAPIError(t, recorder, http.StatusBadRequest, "invalid_query")
@@ -343,7 +369,7 @@ func TestTaskIDAndRouteErrors(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			handler := NewHandler(taskstore.NewMemoryStore())
+			handler := NewHandler(taskservice.New(taskstore.NewMemoryStore()))
 			recorder := httptest.NewRecorder()
 			handler.ServeHTTP(recorder, httptest.NewRequest(tt.method, tt.path, nil))
 			assertAPIError(t, recorder, tt.wantCode, tt.apiCode)

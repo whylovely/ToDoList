@@ -16,7 +16,7 @@
 cp .env.example .env
 ```
 
-В `.env` замените `replace-me` на локальный пароль PostgreSQL. Он должен совпадать в `POSTGRES_PASSWORD`, `GOOSE_DBSTRING` и `DATABASE_URL`. Файл `.env` исключён из Git; не публикуйте его и не вставляйте пароль в команды, логи или документацию. Если пароль содержит специальные символы URI, закодируйте их для URL.
+В `.env` замените `replace-me` на локальный пароль PostgreSQL. Он должен совпадать в `POSTGRES_PASSWORD`, `GOOSE_DBSTRING`, `DATABASE_URL` и `TEST_DATABASE_URL`. Файл `.env` исключён из Git; не публикуйте его и не вставляйте пароль в команды, логи или документацию. Если пароль содержит специальные символы URI, закодируйте их для URL.
 
 ## Запуск базы и миграций
 
@@ -154,7 +154,28 @@ go test ./...
 go test -race ./...
 ```
 
-Тесты обработчиков используют хранилище в памяти; PostgreSQL CRUD проверяется вручную. Отдельные интеграционные тесты будут добавлены на пятой неделе.
+Тесты обработчиков используют хранилище в памяти. PostgreSQL-интеграционные тесты подключаются только к отдельной базе `taskapi_test`, заданной через `TEST_DATABASE_URL`; без этой переменной они пропускаются.
+
+Создать тестовую базу можно один раз:
+
+```bash
+docker compose exec db psql -U taskapi -d taskapi -c "CREATE DATABASE taskapi_test OWNER taskapi;"
+```
+
+Добавьте `TEST_DATABASE_URL` в `.env`, загрузите файл в окружение и запустите `go test ./...`. Интеграционные тесты требуют, чтобы имя базы оканчивалось на `_test`, и запрещают совпадение её имени с `DATABASE_URL`; тест миграций сбрасывает и создаёт схему только в этой базе, а тест списка очищает старые строки. Используйте `taskapi_test` только для тестов и не храните там нужные данные.
+
+## Архитектура
+
+Точка входа собирает зависимости, HTTP-слой разбирает запросы и отображает ошибки, сервис применяет правила задачи, а репозиторий отвечает за хранение:
+
+```mermaid
+flowchart LR
+    API[cmd/api] --> HTTP[HTTP-обработчик]
+    HTTP --> Service[taskservice.Service]
+    Service --> Interface[taskstore.TaskStore]
+    Interface --> Postgres[PostgresStore]
+    Interface --> Memory[MemoryStore для тестов]
+```
 
 ## Структура проекта
 
@@ -165,4 +186,5 @@ go test -race ./...
 - `internal/config` — чтение и проверка `PORT` и `DATABASE_URL`.
 - `internal/httpserver` — HTTP-сервер и обработчики API.
 - `internal/task` — модель задачи и статусы.
+- `internal/taskservice` — правила создания, обновления и получения задач.
 - `internal/taskstore` — интерфейс, PostgreSQL- и in-memory реализации хранилища.
